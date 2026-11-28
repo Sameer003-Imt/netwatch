@@ -77,6 +77,19 @@ Duration:         24.4 s
 Alerts: 4
 ```
 
+###  Run on Kubernetes (local kind cluster)
+
+```bash
+kind create cluster --name netwatch --config kind-config.yaml
+docker build -t netwatch:local .
+docker build -t netwatch-api:local ./api
+docker build -t netwatch-dashbaord:local ./dashboard
+kind load docker-image netwatch:local netwatch-api:local netwatch-dashbaord:local --name netwatch
+kubectl create secret generic netwatch-db --from-literal=POSTGRES_PASSWORD=change-me
+kubectl apply -f k8s/
+```
+Then open http://localhost:8080. The API runs with 2 replicas behind a service, PostgreSQL uses a persistent volume, and Netwatch runs as a Job.
+
 ## Usage
 
 ```bash
