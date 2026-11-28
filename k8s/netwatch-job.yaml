@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: netwatch-demo
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: netwatch
+          image: netwatch:local
+          args: ["--pcap", "samples/demo.pcap", "--quiet"]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: netwatch-db
+                  key: POSTGRES_PASSWORD
+            - name: NETWATCH_DB
+              value: postgresql://netwatch:$(POSTGRES_PASSWORD)@db:5432/netwatch
